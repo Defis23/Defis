@@ -1,8 +1,8 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/registration_repository.dart';
+import '../../domain/event.dart';
 import '../../domain/registration_validator.dart';
 import '../providers/event_provider.dart';
 import '../widgets/event_state_view.dart';
@@ -43,15 +43,10 @@ class EventScreen extends ConsumerWidget {
         },
         itemBuilder: (event) {
           return Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 20,
-              vertical: 12,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: 1000,
-                ),
+                constraints: const BoxConstraints(maxWidth: 1000),
                 child: _EventCard(
                   event: event,
                   onRegister: () {
@@ -77,14 +72,13 @@ class EventScreen extends ConsumerWidget {
   }
 }
 
+// EVENT CARD
+
 class _EventCard extends StatelessWidget {
-  final dynamic event;
+  final Event event;
   final VoidCallback onRegister;
 
-  const _EventCard({
-    required this.event,
-    required this.onRegister,
-  });
+  const _EventCard({required this.event, required this.onRegister});
 
   static const Color _purple = Color(0xFF6C45D8);
   static const Color _dark = Color(0xFF201A2E);
@@ -95,9 +89,7 @@ class _EventCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(28),
-        border: Border.all(
-          color: const Color(0xFFEDE8F5),
-        ),
+        border: Border.all(color: const Color(0xFFEDE8F5)),
         boxShadow: [
           BoxShadow(
             color: _purple.withValues(alpha: 0.08),
@@ -136,23 +128,17 @@ class _EventCard extends StatelessWidget {
                       // TEXT AREA
                       Expanded(
                         child: Column(
-                          crossAxisAlignment:
-                              CrossAxisAlignment.start,
-                          mainAxisAlignment:
-                              MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Container(
-                              padding:
-                                  const EdgeInsets.symmetric(
+                              padding: const EdgeInsets.symmetric(
                                 horizontal: 12,
                                 vertical: 8,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(
-                                  alpha: 0.15,
-                                ),
-                                borderRadius:
-                                    BorderRadius.circular(30),
+                                color: Colors.white.withValues(alpha: 0.15),
+                                borderRadius: BorderRadius.circular(30),
                               ),
                               child: const Text(
                                 'ROBSPACE EXPERIENCE',
@@ -180,9 +166,7 @@ class _EventCard extends StatelessWidget {
                               'Discover unforgettable experiences.',
                               style: TextStyle(
                                 fontSize: isSmall ? 11 : 14,
-                                color: Colors.white.withValues(
-                                  alpha: 0.85,
-                                ),
+                                color: Colors.white.withValues(alpha: 0.85),
                                 height: 1.5,
                               ),
                             ),
@@ -198,13 +182,12 @@ class _EventCard extends StatelessWidget {
                         height: isSmall ? 85 : 150,
                         decoration: BoxDecoration(
                           color: const Color(0xFF100D19),
-                          borderRadius:
-                              BorderRadius.circular(isSmall ? 20 : 28),
+                          borderRadius: BorderRadius.circular(
+                            isSmall ? 20 : 28,
+                          ),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(
-                                alpha: 0.20,
-                              ),
+                              color: Colors.black.withValues(alpha: 0.20),
                               blurRadius: 20,
                               offset: const Offset(0, 8),
                             ),
@@ -319,9 +302,7 @@ class _EventCard extends StatelessWidget {
                     child: const Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(
-                          Icons.confirmation_number_outlined,
-                        ),
+                        Icon(Icons.confirmation_number_outlined),
                         SizedBox(width: 10),
                         Text(
                           'Daftar Event Sekarang',
@@ -345,22 +326,18 @@ class _EventCard extends StatelessWidget {
   }
 }
 
+// INFO CHIP
+
 class _InfoChip extends StatelessWidget {
   final IconData icon;
   final String text;
 
-  const _InfoChip({
-    required this.icon,
-    required this.text,
-  });
+  const _InfoChip({required this.icon, required this.text});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 14,
-        vertical: 12,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: const Color(0xFFF7F5FC),
         borderRadius: BorderRadius.circular(14),
@@ -368,11 +345,7 @@ class _InfoChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            icon,
-            color: const Color(0xFF6C45D8),
-            size: 18,
-          ),
+          Icon(icon, color: const Color(0xFF6C45D8), size: 18),
           const SizedBox(width: 8),
           Flexible(
             child: Text(
@@ -391,6 +364,7 @@ class _InfoChip extends StatelessWidget {
 }
 
 // REGISTRATION FORM
+
 class _RegistrationFormSheet extends StatefulWidget {
   final String eventId;
   final String eventName;
@@ -403,16 +377,17 @@ class _RegistrationFormSheet extends StatefulWidget {
   });
 
   @override
-  State<_RegistrationFormSheet> createState() =>
-      _RegistrationFormSheetState();
+  State<_RegistrationFormSheet> createState() => _RegistrationFormSheetState();
 }
 
-class _RegistrationFormSheetState
-    extends State<_RegistrationFormSheet> {
+class _RegistrationFormSheetState extends State<_RegistrationFormSheet> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
-  final _repository = RegistrationRepository();
+
+  // Repository dibuat saat pertama kali digunakan.
+  // Ini mencegah akses Firebase ketika hanya membuka formulir.
+  late final RegistrationRepository _repository = RegistrationRepository();
 
   bool _isSubmitting = false;
   String? _submitError;
@@ -428,8 +403,7 @@ class _RegistrationFormSheetState
   }
 
   Future<void> _submit() async {
-    if (_isSubmitting ||
-        !_formKey.currentState!.validate()) {
+    if (_isSubmitting || !_formKey.currentState!.validate()) {
       return;
     }
 
@@ -457,9 +431,7 @@ class _RegistrationFormSheetState
           ..hideCurrentSnackBar()
           ..showSnackBar(
             const SnackBar(
-              content: Text(
-                'Pendaftaran berhasil disimpan.',
-              ),
+              content: Text('Pendaftaran berhasil disimpan.'),
               behavior: SnackBarBehavior.floating,
             ),
           );
@@ -488,32 +460,21 @@ class _RegistrationFormSheetState
   }) {
     return InputDecoration(
       labelText: label,
-      prefixIcon: Icon(
-        icon,
-        color: _purple,
-      ),
+      prefixIcon: Icon(icon, color: _purple),
       filled: true,
       fillColor: const Color(0xFFF7F5FC),
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 18,
-        vertical: 18,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
         borderSide: BorderSide.none,
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(
-          color: Color(0xFFEDE8F5),
-        ),
+        borderSide: const BorderSide(color: Color(0xFFEDE8F5)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(
-          color: _purple,
-          width: 1.5,
-        ),
+        borderSide: const BorderSide(color: _purple, width: 1.5),
       ),
     );
   }
@@ -525,15 +486,11 @@ class _RegistrationFormSheetState
     return AnimatedPadding(
       duration: const Duration(milliseconds: 200),
       curve: Curves.easeOut,
-      padding: EdgeInsets.only(
-        bottom: keyboardHeight,
-      ),
+      padding: EdgeInsets.only(bottom: keyboardHeight),
       child: Container(
         decoration: const BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(30),
-          ),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
         ),
         child: SafeArea(
           top: false,
@@ -541,9 +498,7 @@ class _RegistrationFormSheetState
             padding: const EdgeInsets.all(24),
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: 600,
-                ),
+                constraints: const BoxConstraints(maxWidth: 600),
                 child: Form(
                   key: _formKey,
                   child: Column(
@@ -567,10 +522,7 @@ class _RegistrationFormSheetState
                         height: 60,
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
-                            colors: [
-                              Color(0xFF6C45D8),
-                              Color(0xFF9575EC),
-                            ],
+                            colors: [Color(0xFF6C45D8), Color(0xFF9575EC)],
                           ),
                           borderRadius: BorderRadius.circular(20),
                         ),
@@ -623,8 +575,7 @@ class _RegistrationFormSheetState
                             const SizedBox(width: 12),
                             Expanded(
                               child: Column(
-                                crossAxisAlignment:
-                                    CrossAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   const Text(
                                     'EVENT',
@@ -661,8 +612,7 @@ class _RegistrationFormSheetState
                           label: 'Nama Lengkap',
                           icon: Icons.person_outline_rounded,
                         ),
-                        validator:
-                            RegistrationValidator.validateName,
+                        validator: RegistrationValidator.validateName,
                       ),
 
                       const SizedBox(height: 16),
@@ -677,8 +627,7 @@ class _RegistrationFormSheetState
                           label: 'Email',
                           icon: Icons.email_outlined,
                         ),
-                        validator:
-                            RegistrationValidator.validateEmail,
+                        validator: RegistrationValidator.validateEmail,
                       ),
 
                       if (_submitError != null) ...[
@@ -707,13 +656,11 @@ class _RegistrationFormSheetState
                       SizedBox(
                         height: 56,
                         child: ElevatedButton(
-                          onPressed:
-                              _isSubmitting ? null : _submit,
+                          onPressed: _isSubmitting ? null : _submit,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: _purple,
                             foregroundColor: Colors.white,
-                            disabledBackgroundColor:
-                                const Color(0xFFB9A5E8),
+                            disabledBackgroundColor: const Color(0xFFB9A5E8),
                             elevation: 0,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(18),
@@ -721,27 +668,22 @@ class _RegistrationFormSheetState
                           ),
                           child: _isSubmitting
                               ? const Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.center,
+                                  mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     SizedBox(
                                       height: 20,
                                       width: 20,
-                                      child:
-                                          CircularProgressIndicator(
+                                      child: CircularProgressIndicator(
                                         strokeWidth: 2,
                                         color: Colors.white,
                                       ),
                                     ),
                                     SizedBox(width: 12),
-                                    Text(
-                                      'Menyimpan pendaftaran...',
-                                    ),
+                                    Text('Menyimpan pendaftaran...'),
                                   ],
                                 )
                               : const Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.center,
+                                  mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     Text(
                                       'Submit Pendaftaran',
@@ -751,9 +693,7 @@ class _RegistrationFormSheetState
                                       ),
                                     ),
                                     SizedBox(width: 10),
-                                    Icon(
-                                      Icons.arrow_forward_rounded,
-                                    ),
+                                    Icon(Icons.arrow_forward_rounded),
                                   ],
                                 ),
                         ),

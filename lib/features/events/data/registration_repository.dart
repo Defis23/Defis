@@ -1,18 +1,26 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../../core/app_logger.dart';
 
+typedef CurrentUserId = String? Function();
+
+typedef RegistrationWriter = Future<void> Function(Map<String, dynamic> data);
+
 class RegistrationRepository {
-  final FirebaseFirestore firestore;
-  final FirebaseAuth auth;
+  final FirebaseFirestore? firestore;
+  final FirebaseAuth? auth;
+
+  // Dependency injection untuk kebutuhan testing.
+  final CurrentUserId? currentUserId;
+  final RegistrationWriter? saveRegistration;
 
   RegistrationRepository({
-    FirebaseFirestore? firestore,
-    FirebaseAuth? auth,
-  })  : firestore = firestore ?? FirebaseFirestore.instance,
-        auth = auth ?? FirebaseAuth.instance;
+    this.firestore,
+    this.auth,
+    this.currentUserId,
+    this.saveRegistration,
+  });
 
   Future<void> register({
     required String eventId,
@@ -22,21 +30,31 @@ class RegistrationRepository {
   }) async {
     AppLogger.info('Event registration process started.');
 
-    final user = auth.currentUser;
+    final String? userId = currentUserId != null
+        ? currentUserId!()
+        : (auth ?? FirebaseAuth.instance).currentUser?.uid;
 
-    if (user == null) {
+    if (userId == null) {
       throw StateError('Pengguna harus login untuk mendaftar event.');
     }
 
     try {
-      await firestore.collection('rsvp').add({
+      final data = <String, dynamic>{
         'eventId': eventId,
         'eventName': eventName,
-        'userId': user.uid,
+        'userId': userId,
         'name': name.trim(),
         'email': email.trim(),
         'registeredAt': FieldValue.serverTimestamp(),
-      });
+      };
+
+      if (saveRegistration != null) {
+        await saveRegistration!(data);
+      } else {
+        await (firestore ?? FirebaseFirestore.instance)
+            .collection('rsvp')
+            .add(data);
+      }
 
       AppLogger.info('Event registration successful.');
     } on FirebaseException catch (e, stackTrace) {
@@ -46,9 +64,7 @@ class RegistrationRepository {
         stackTrace: stackTrace,
       );
 
-      throw Exception(
-        'Firebase error: ${e.code} - ${e.message}',
-      );
+      throw Exception('Firebase error: ${e.code} - ${e.message}');
     } catch (e, stackTrace) {
       AppLogger.error(
         'Event registration failed.',
