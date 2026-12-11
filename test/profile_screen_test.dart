@@ -4,14 +4,26 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:robspace_mobile/features/profile/data/profile_repository.dart';
+import 'package:robspace_mobile/models/user_model.dart';
 import 'package:robspace_mobile/routes/app_routes.dart';
 import 'package:robspace_mobile/screens/profile_screen.dart';
 
 class FakeProfileRepository extends ProfileRepository {
-  FakeProfileRepository({this.onLogout});
+  FakeProfileRepository({
+    this.onLogout,
+    this.user = const UserModel(
+      name: 'Defis',
+      email: 'admin@robspace.com',
+    ),
+  });
 
   final Future<void> Function()? onLogout;
+  final UserModel? user;
+
   int logoutCalls = 0;
+
+  @override
+  UserModel? get currentUser => user;
 
   @override
   Future<void> logout() async {
@@ -47,20 +59,64 @@ void main() {
       expect(find.text('MY PROFILE'), findsOneWidget);
     });
 
-    testWidgets('Menampilkan nama pengguna Defis', (tester) async {
+    testWidgets('Menampilkan nama pengguna dari repository',
+        (tester) async {
       await tester.pumpWidget(
-        createTestWidget(FakeProfileRepository()),
+        createTestWidget(
+          FakeProfileRepository(
+            user: const UserModel(
+              name: 'Defis',
+              email: 'admin@robspace.com',
+            ),
+          ),
+        ),
       );
 
       expect(find.text('Defis'), findsWidgets);
     });
 
-    testWidgets('Menampilkan email pengguna', (tester) async {
+    testWidgets('Menampilkan email pengguna dari repository',
+        (tester) async {
       await tester.pumpWidget(
         createTestWidget(FakeProfileRepository()),
       );
 
       expect(find.text('admin@robspace.com'), findsOneWidget);
+    });
+
+    testWidgets('Menampilkan data pengguna yang berbeda',
+        (tester) async {
+      await tester.pumpWidget(
+        createTestWidget(
+          FakeProfileRepository(
+            user: const UserModel(
+              name: 'Budi',
+              email: 'budi@example.com',
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Budi'), findsWidgets);
+      expect(find.text('budi@example.com'), findsOneWidget);
+      expect(find.text('Defis'), findsNothing);
+    });
+
+    testWidgets('Menampilkan fallback ketika pengguna tidak tersedia',
+        (tester) async {
+      await tester.pumpWidget(
+        createTestWidget(
+          FakeProfileRepository(user: null),
+        ),
+      );
+
+      // Nama muncul di Profile Hero dan Account Information.
+      expect(find.text('ROBSPACE Member'), findsNWidgets(2));
+
+      expect(
+        find.text('Email belum tersedia'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('Menampilkan label ROBSPACE MEMBER', (tester) async {
@@ -87,6 +143,7 @@ void main() {
       );
 
       expect(find.text('Account Settings'), findsOneWidget);
+
       expect(
         find.text('Keluar dari akun ROBSPACE kamu dengan aman.'),
         findsOneWidget,
@@ -151,7 +208,8 @@ void main() {
       expect(find.text('Logout'), findsOneWidget);
     });
 
-    testWidgets('Menampilkan loading selama proses logout', (tester) async {
+    testWidgets('Menampilkan loading selama proses logout',
+        (tester) async {
       final completer = Completer<void>();
 
       final repository = FakeProfileRepository(

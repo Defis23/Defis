@@ -19,6 +19,7 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   static const Color purple = Color(0xFF7545C8);
+
   late final ProfileRepository profileRepository;
 
   bool isLoading = false;
@@ -39,7 +40,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     try {
       await profileRepository.logout();
+
       if (!mounted) return;
+
       Navigator.pushNamedAndRemoveUntil(
         context,
         AppRoutes.login,
@@ -47,6 +50,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       );
     } catch (e) {
       if (!mounted) return;
+
       setState(() {
         errorMessage = 'Logout gagal. Silakan coba lagi.';
       });
@@ -65,10 +69,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     const darkPurple = Color(0xFF4B267D);
     const purple = Color(0xFF7545C8);
 
-    final user = UserModel(
-      name: 'Defis',
-      email: 'admin@robspace.com',
-    );
+    final user = profileRepository.currentUser ??
+        const UserModel(
+          name: 'ROBSPACE Member',
+          email: 'Email belum tersedia',
+        );
 
     return Scaffold(
       backgroundColor: background,
@@ -162,6 +167,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                               Text(
                                 user.name,
+                                textAlign: TextAlign.center,
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 30,
@@ -476,5 +482,3 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 }
-
-
