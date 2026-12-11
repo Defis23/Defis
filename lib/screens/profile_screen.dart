@@ -6,25 +6,32 @@ import '../models/user_model.dart';
 import '../routes/app_routes.dart';
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key});
+  final ProfileRepository? profileRepository;
+
+  const ProfileScreen({
+    super.key,
+    this.profileRepository,
+  });
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  final profileRepository = ProfileRepository();
+  static const Color purple = Color(0xFF7545C8);
+  late final ProfileRepository profileRepository;
 
   bool isLoading = false;
   String? errorMessage;
 
-  static const Color purple = Color(0xFF6D45D9);
-  static const Color darkPurple = Color(0xFF38215F);
-  static const Color background = Color(0xFFF7F4FC);
+  @override
+  void initState() {
+    super.initState();
+    profileRepository =
+        widget.profileRepository ?? ProfileRepository();
+  }
 
   Future<void> handleLogout() async {
-    if (isLoading) return;
-
     setState(() {
       isLoading = true;
       errorMessage = null;
@@ -32,17 +39,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     try {
       await profileRepository.logout();
-
       if (!mounted) return;
-
       Navigator.pushNamedAndRemoveUntil(
         context,
         AppRoutes.login,
         (route) => false,
       );
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
-
       setState(() {
         errorMessage = 'Logout gagal. Silakan coba lagi.';
       });
@@ -57,7 +61,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const user = UserModel(
+    const background = Color(0xFF0B0B0B);
+    const darkPurple = Color(0xFF4B267D);
+    const purple = Color(0xFF7545C8);
+
+    final user = UserModel(
       name: 'Defis',
       email: 'admin@robspace.com',
     );
@@ -468,3 +476,5 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 }
+
+

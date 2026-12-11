@@ -54,6 +54,11 @@ class EventStateView extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               const Text(
+                'Silakan coba lagi.',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              const Text(
                 'Detail error:',
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),

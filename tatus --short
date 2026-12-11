@@ -1,0 +1,17 @@
+warning: in the working copy of 'android/gradle.properties', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'macos/Flutter/GeneratedPluginRegistrant.swift', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'pubspec.lock', LF will be replaced by CRLF the next time Git touches it
+ android/gradle.properties                          |   2 [32m+[m
+ .../events/data/registration_repository.dart       |  42 [32m+[m[31m-[m
+ lib/features/events/domain/event.dart              |  29 [32m+[m[31m-[m
+ .../events/presentation/screens/event_screen.dart  | 736 [32m+++++++++++++++++[m[31m----[m
+ .../presentation/widgets/event_state_view.dart     |  14 [32m+[m[31m-[m
+ lib/main.dart                                      |   9 [32m+[m[31m-[m
+ lib/screens/dashboard_screen.dart                  | 541 [32m++++++++++++[m[31m---[m
+ lib/screens/login_screen.dart                      | 484 [32m++++++++++++[m[31m--[m
+ lib/screens/profile_screen.dart                    | 408 [32m+++++++++++[m[31m-[m
+ lib/services/auth_service.dart                     |  21 [32m+[m[31m-[m
+ macos/Flutter/GeneratedPluginRegistrant.swift      |   2 [32m+[m
+ pubspec.lock                                       |  50 [32m+[m[31m-[m
+ pubspec.yaml                                       |  71 [32m+[m[31m-[m
+ 13 files changed, 2032 insertions(+), 377 deletions(-)
