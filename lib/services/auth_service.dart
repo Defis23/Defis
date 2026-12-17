@@ -1,10 +1,18 @@
+
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:google_sign_in/google_sign_in.dart';
+import 'package:flutter/foundation.dart';
+
+import 'google_sign_in_client.dart';
 
 class AuthService {
   final FirebaseAuth? firebaseAuth;
+  final GoogleSignInClient googleSignInClient;
 
-  AuthService({this.firebaseAuth});
+  AuthService({
+    this.firebaseAuth,
+    GoogleSignInClient? googleSignInClient,
+  }) : googleSignInClient =
+            googleSignInClient ?? GoogleSignInClientImpl();
 
   FirebaseAuth get _auth => firebaseAuth ?? FirebaseAuth.instance;
 
@@ -16,12 +24,22 @@ class AuthService {
   }
 
   Future<UserCredential> signInWithGoogle() async {
-    final googleSignIn = GoogleSignIn.instance;
+    if (kIsWeb) {
+      final provider = GoogleAuthProvider();
 
-    await googleSignIn.initialize();
+      provider.addScope('email');
+      provider.addScope('profile');
 
-    final googleUser = await googleSignIn.authenticate();
+      provider.setCustomParameters({
+        'prompt': 'select_account',
+      });
 
+      return _auth.signInWithPopup(provider);
+    }
+
+    await googleSignInClient.initialize();
+
+    final googleUser = await googleSignInClient.authenticate();
     final googleAuth = googleUser.authentication;
 
     final credential = GoogleAuthProvider.credential(
@@ -33,6 +51,10 @@ class AuthService {
 
   Future<void> logout() async {
     await _auth.signOut();
+
+    if (!kIsWeb) {
+      await googleSignInClient.signOut();
+    }
   }
 
   User? get currentUser => _auth.currentUser;
